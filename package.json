@@ -107,7 +107,7 @@
     "publish": {
       "provider": "github",
       "owner": "eslamelezaby1",
-      "repo": "qa3da",
+      "repo": "wanas",
       "releaseType": "draft"
     }
   },

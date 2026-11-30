@@ -3,7 +3,7 @@ import { autoUpdater } from 'electron-updater';
 
 export type UpdateState = { kind: 'none' } | { kind: 'ready'; version: string } | { kind: 'available'; version: string };
 
-const RELEASES_PAGE = 'https://github.com/eslamelezaby1/qa3da/releases/latest';
+const RELEASES_PAGE = 'https://github.com/eslamelezaby1/wanas/releases/latest';
 const EVERY_MS = 4 * 60 * 60 * 1000;
 
 /**

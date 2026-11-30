@@ -6,7 +6,7 @@
 
 A tiny Egyptian tea seller, عم عبده, who lives on your desktop with his tea cart. He makes your tea, and he carries tea and messages between you and your teammates.
 
-**[Website](https://eslamelezaby1.github.io/qa3da/)** · **[Download](#download)** · **[Report a bug](https://github.com/eslamelezaby1/qa3da/issues/new?template=bug_report.yml)** · **[Suggest an idea](https://github.com/eslamelezaby1/qa3da/issues/new?template=feature_request.yml)**
+**[Website](https://eslamelezaby1.github.io/wanas/)** · **[Download](#download)** · **[Report a bug](https://github.com/eslamelezaby1/wanas/issues/new?template=bug_report.yml)** · **[Suggest an idea](https://github.com/eslamelezaby1/wanas/issues/new?template=feature_request.yml)**
 
 <br>
 
@@ -18,12 +18,12 @@ A tiny Egyptian tea seller, عم عبده, who lives on your desktop with his te
 
 | Your computer | Download |
 |---|---|
-| Mac with Apple Silicon (M1 and newer) | [Qa3da-mac-arm64.dmg](https://github.com/eslamelezaby1/qa3da/releases/latest/download/Qa3da-mac-arm64.dmg) |
-| Mac with Intel | [Qa3da-mac-x64.dmg](https://github.com/eslamelezaby1/qa3da/releases/latest/download/Qa3da-mac-x64.dmg) |
-| Windows 10 and 11 | [Qa3da-windows-setup.exe](https://github.com/eslamelezaby1/qa3da/releases/latest/download/Qa3da-windows-setup.exe) |
-| Linux | [Qa3da-linux.AppImage](https://github.com/eslamelezaby1/qa3da/releases/latest/download/Qa3da-linux.AppImage) |
+| Mac with Apple Silicon (M1 and newer) | [Qa3da-mac-arm64.dmg](https://github.com/eslamelezaby1/wanas/releases/latest/download/Qa3da-mac-arm64.dmg) |
+| Mac with Intel | [Qa3da-mac-x64.dmg](https://github.com/eslamelezaby1/wanas/releases/latest/download/Qa3da-mac-x64.dmg) |
+| Windows 10 and 11 | [Qa3da-windows-setup.exe](https://github.com/eslamelezaby1/wanas/releases/latest/download/Qa3da-windows-setup.exe) |
+| Linux | [Qa3da-linux.AppImage](https://github.com/eslamelezaby1/wanas/releases/latest/download/Qa3da-linux.AppImage) |
 
-These links always give you the newest version. Every release and its notes are on the **[Releases](https://github.com/eslamelezaby1/qa3da/releases)** page.
+These links always give you the newest version. Every release and its notes are on the **[Releases](https://github.com/eslamelezaby1/wanas/releases)** page.
 
 **Opening it the first time:**
 - **Mac:** the app isn't signed with a paid Apple account yet, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. When it asks to find devices on your local network, click **Allow**, or your teammates won't appear.
@@ -60,8 +60,8 @@ There's no server and no account. The computers talk to each other directly over
 ## For developers
 
 ```bash
-git clone https://github.com/eslamelezaby1/qa3da.git
-cd qa3da
+git clone https://github.com/eslamelezaby1/wanas.git
+cd wanas
 npm install
 npm start
 ```
@@ -84,7 +84,7 @@ Built with Electron and TypeScript. Characters are drawn as pixel art by code, s
 
 ## Contributing
 
-Bugs and ideas are welcome as **[issues](https://github.com/eslamelezaby1/qa3da/issues/new/choose)**: pick "Something isn't working" or "I have an idea", and the form asks for what we need.
+Bugs and ideas are welcome as **[issues](https://github.com/eslamelezaby1/wanas/issues/new/choose)**: pick "Something isn't working" or "I have an idea", and the form asks for what we need.
 
 Code changes go through pull requests, and every pull request must pass all the tests before it merges. Two commands do the git work for you:
 

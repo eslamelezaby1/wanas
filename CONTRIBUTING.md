@@ -4,20 +4,20 @@ Thanks for helping. Whether you found a bug, have an idea, or want to write code
 
 ## Report a bug or suggest an idea
 
-Open an issue: **[New issue](https://github.com/eslamelezaby1/qa3da/issues/new/choose)**, then pick one:
+Open an issue: **[New issue](https://github.com/eslamelezaby1/wanas/issues/new/choose)**, then pick one:
 
 - **Something isn't working** asks what happened, how to make it happen again, and which computer you're on. A short screen recording is the fastest way for us to see the problem.
 - **I have an idea** asks what you'd like and why it would make ونس better.
 
-Before opening one, have a quick look through the [open issues](https://github.com/eslamelezaby1/qa3da/issues) in case someone already reported it. If they have, add a thumbs-up or a comment there instead.
+Before opening one, have a quick look through the [open issues](https://github.com/eslamelezaby1/wanas/issues) in case someone already reported it. If they have, add a thumbs-up or a comment there instead.
 
 ## Set up the project
 
 You need [Node.js](https://nodejs.org) 20 or newer, Git, and the GitHub command-line tool.
 
 ```bash
-git clone https://github.com/eslamelezaby1/qa3da.git
-cd qa3da
+git clone https://github.com/eslamelezaby1/wanas.git
+cd wanas
 npm install
 npm start
 ```

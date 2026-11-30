@@ -12,7 +12,7 @@ npx serve website
 
 ## Download buttons
 
-The four download buttons point at the latest release on GitHub (`eslamelezaby1/qa3da`), using fixed file names, so they always give people the newest version and never need editing:
+The four download buttons point at the latest release on GitHub (`eslamelezaby1/wanas`), using fixed file names, so they always give people the newest version and never need editing:
 
 | Button | File in the release |
 |---|---|
