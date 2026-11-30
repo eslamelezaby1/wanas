@@ -19,7 +19,7 @@ const release = await res.json();
 if (release.draft) problems.push(`${tag} is still a draft`);
 const assets = new Map(release.assets.map((a) => [a.name, a]));
 
-const installers = ['Qa3da-mac-arm64.dmg', 'Qa3da-mac-x64.dmg', 'Qa3da-mac-arm64.zip', 'Qa3da-mac-x64.zip', 'Qa3da-windows-setup.exe', 'Qa3da-linux.AppImage'];
+const installers = ['wanas-mac-arm64.dmg', 'wanas-mac-x64.dmg', 'wanas-mac-arm64.zip', 'wanas-mac-x64.zip', 'wanas-windows-setup.exe', 'wanas-linux.AppImage'];
 for (const f of installers) if (!assets.has(f)) problems.push('missing installer ' + f);
 
 for (const yml of ['latest-mac.yml', 'latest.yml', 'latest-linux.yml']) {
@@ -35,7 +35,7 @@ for (const yml of ['latest-mac.yml', 'latest.yml', 'latest-linux.yml']) {
 }
 
 // the website's buttons use /releases/latest/download/<name>: each must lead to this version
-for (const f of ['Qa3da-mac-arm64.dmg', 'Qa3da-mac-x64.dmg', 'Qa3da-windows-setup.exe', 'Qa3da-linux.AppImage']) {
+for (const f of ['wanas-mac-arm64.dmg', 'wanas-mac-x64.dmg', 'wanas-windows-setup.exe', 'wanas-linux.AppImage']) {
   const r = await fetch(`https://github.com/${owner}/${repo}/releases/latest/download/${f}`, { method: 'HEAD', redirect: 'manual' });
   const to = r.headers.get('location') ?? '';
   if (r.status !== 302 || !to.includes(tag)) problems.push(`download link for ${f} goes to "${to || r.status}", not ${tag}`);

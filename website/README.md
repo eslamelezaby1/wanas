@@ -16,10 +16,10 @@ The four download buttons point at the latest release on GitHub (`eslamelezaby1/
 
 | Button | File in the release |
 |---|---|
-| Mac (Apple Silicon) | `Qa3da-mac-arm64.dmg` |
-| Mac (Intel) | `Qa3da-mac-x64.dmg` |
-| Windows | `Qa3da-windows-setup.exe` |
-| Linux | `Qa3da-linux.AppImage` |
+| Mac (Apple Silicon) | `wanas-mac-arm64.dmg` |
+| Mac (Intel) | `wanas-mac-x64.dmg` |
+| Windows | `wanas-windows-setup.exe` |
+| Linux | `wanas-linux.AppImage` |
 
 These are the names `npm run release:*` gives the files. See "Releasing an update" in the main README.
 

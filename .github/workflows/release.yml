@@ -107,9 +107,31 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
       - name: Build the installers
+        if: runner.os != 'Windows'
         run: npm run ${{ matrix.script }}
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Build and verify signed Windows installers
+        if: runner.os == 'Windows'
+        shell: pwsh
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_LINK)) {
+            throw 'Configure Windows code signing before publishing a release. See docs/WORKFLOW.md.'
+          }
+          npm run dist:win -- --config.forceCodeSigning=true
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $package = Get-Content -Raw package.json | ConvertFrom-Json
+          $installer = $package.build.nsis.artifactName.Replace('${ext}', 'exe')
+          $app = $package.build.productName + '.exe'
+          foreach ($file in @("release/$installer", "release/win-unpacked/$app")) {
+            $signature = Get-AuthenticodeSignature -LiteralPath $file
+            if ($signature.Status -ne 'Valid') {
+              throw "Invalid Authenticode signature for ${file}: $($signature.Status)"
+            }
+          }
       - name: Start the packaged app and check it comes up
         run: ${{ matrix.smoke }}
         timeout-minutes: 3

@@ -18,17 +18,17 @@ A tiny Egyptian tea seller, عم عبده, who lives on your desktop with his te
 
 | Your computer | Download |
 |---|---|
-| Mac with Apple Silicon (M1 and newer) | [Qa3da-mac-arm64.dmg](https://github.com/eslamelezaby1/wanas/releases/latest/download/Qa3da-mac-arm64.dmg) |
-| Mac with Intel | [Qa3da-mac-x64.dmg](https://github.com/eslamelezaby1/wanas/releases/latest/download/Qa3da-mac-x64.dmg) |
-| Windows 10 and 11 | [Qa3da-windows-setup.exe](https://github.com/eslamelezaby1/wanas/releases/latest/download/Qa3da-windows-setup.exe) |
-| Linux | [Qa3da-linux.AppImage](https://github.com/eslamelezaby1/wanas/releases/latest/download/Qa3da-linux.AppImage) |
+| Mac with Apple Silicon (M1 and newer) | [wanas-mac-arm64.dmg](https://github.com/eslamelezaby1/wanas/releases/latest/download/wanas-mac-arm64.dmg) |
+| Mac with Intel | [wanas-mac-x64.dmg](https://github.com/eslamelezaby1/wanas/releases/latest/download/wanas-mac-x64.dmg) |
+| Windows 10 and 11 | [wanas-windows-setup.exe](https://github.com/eslamelezaby1/wanas/releases/latest/download/wanas-windows-setup.exe) |
+| Linux | [wanas-linux.AppImage](https://github.com/eslamelezaby1/wanas/releases/latest/download/wanas-linux.AppImage) |
 
 These links always give you the newest version. Every release and its notes are on the **[Releases](https://github.com/eslamelezaby1/wanas/releases)** page.
 
 **Opening it the first time:**
 - **Mac:** the app isn't signed with a paid Apple account yet, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. When it asks to find devices on your local network, click **Allow**, or your teammates won't appear.
-- **Windows:** if SmartScreen warns you, click **More info → Run anyway**, and allow it through the firewall when asked.
-- **Linux:** make the file runnable (`chmod +x Qa3da-linux.AppImage`), then open it.
+- **Windows:** the v0.1.0 installer is unsigned. Windows Smart App Control can block it when it cannot verify the publisher. If this happens, wait for a signed release.
+- **Linux:** make the file runnable (`chmod +x wanas-linux.AppImage`), then open it.
 
 The app keeps itself up to date. On Windows and Linux new versions install on their own. On a Mac, عم عبده tells you when there's a new one, and the tea glass icon in the menu bar takes you to it.
 

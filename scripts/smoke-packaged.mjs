@@ -14,9 +14,9 @@ if (!existsSync(rel)) fail('no release folder, build first');
 const files = readdirSync(rel);
 
 const expected = {
-  darwin: { files: ['Qa3da-mac-arm64.dmg', 'Qa3da-mac-x64.dmg', 'Qa3da-mac-arm64.zip', 'Qa3da-mac-x64.zip'], yml: 'latest-mac.yml' },
-  win32: { files: ['Qa3da-windows-setup.exe'], yml: 'latest.yml' },
-  linux: { files: ['Qa3da-linux.AppImage'], yml: 'latest-linux.yml' },
+  darwin: { files: ['wanas-mac-arm64.dmg', 'wanas-mac-x64.dmg', 'wanas-mac-arm64.zip', 'wanas-mac-x64.zip'], yml: 'latest-mac.yml' },
+  win32: { files: ['wanas-windows-setup.exe'], yml: 'latest.yml' },
+  linux: { files: ['wanas-linux.AppImage'], yml: 'latest-linux.yml' },
 }[process.platform];
 const missing = expected.files.filter((f) => !files.includes(f));
 if (missing.length) fail('missing installers: ' + missing.join(', ') + ' (have: ' + files.join(', ') + ')');
@@ -35,11 +35,11 @@ const exe = {
 }[process.platform]();
 if (!exe || !existsSync(exe)) fail('packaged app not found at ' + exe);
 
-const report = join(mkdtempSync(join(tmpdir(), 'qa3da-smoke-')), 'report.json');
+const report = join(mkdtempSync(join(tmpdir(), 'wanas-smoke-')), 'report.json');
 const args = process.platform === 'linux' ? ['--no-sandbox'] : [];
 console.log('starting', exe);
 const child = spawn(exe, args, {
-  env: { ...process.env, QA3DA_SMOKE: '1', QA3DA_SMOKE_REPORT: report, AMM_PROFILE: 'smoke' + Date.now() },
+  env: { ...process.env, WANAS_SMOKE: '1', WANAS_SMOKE_REPORT: report, AMM_PROFILE: 'smoke' + Date.now() },
   stdio: ['ignore', 'pipe', 'pipe'],
 });
 let out = '';

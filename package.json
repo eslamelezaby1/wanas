@@ -1,7 +1,7 @@
 {
   "name": "wanas",
   "productName": "Wanas",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "ونس: اشرب شاي وروق",
   "main": "dist/main.js",
   "author": {
@@ -59,7 +59,7 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
-      "artifactName": "Qa3da-windows-setup.${ext}"
+      "artifactName": "wanas-windows-setup.${ext}"
     },
     "mac": {
       "target": [
@@ -89,7 +89,7 @@
       "icon": "build/icon.png",
       "identity": "-",
       "hardenedRuntime": false,
-      "artifactName": "Qa3da-mac-${arch}.${ext}"
+      "artifactName": "wanas-mac-${arch}.${ext}"
     },
     "dmg": {
       "title": "Wanas"
@@ -102,7 +102,7 @@
       "icon": "build/icon.png",
       "synopsis": "ونس: اشرب شاي وروق",
       "syncDesktopName": true,
-      "artifactName": "Qa3da-linux.${ext}"
+      "artifactName": "wanas-linux.${ext}"
     },
     "publish": {
       "provider": "github",

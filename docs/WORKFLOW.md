@@ -87,11 +87,13 @@ Merging into `deploy` without a higher version only publishes the website. That'
    - the website publishes through GitHub Actions,
    - and `dev`, `test` and `deploy` are protected: changes arrive only through pull requests, and only when every check has passed (all seven: Checks, End-to-end and Build on Mac, Windows and Linux; plus "Version is new" for `deploy`). This applies to you as the owner too.
 
-No secrets are needed: the workflows use the token GitHub gives every run. When you get an Apple Developer account, the Mac signing certificate goes in as secrets, and the Release workflow gets two more lines.
+GitHub provides the token for release uploads and Pages. The Windows release build also needs a trusted Authenticode signing identity. For a signing certificate supplied as a PFX, add its base64 contents as the GitHub Actions secret `WIN_CSC_LINK` and its password as `WIN_CSC_KEY_PASSWORD`. If the signing key is held by a cloud signing service or hardware token, configure the corresponding electron-builder signing backend and keep the signature checks in the Release workflow.
+
+The Release workflow checks the signatures on both the Windows installer and the packaged executable before uploading. Pull request and test builds can still run without release signing credentials.
 
 ## How updates reach installed copies
 
-Installed copies check the latest release on GitHub when they start and every 4 hours. Windows and Linux download it in the background and install it the next time the app quits; the menu bar icon also offers to restart into it right away. A Mac can only replace itself when the app is signed with an Apple Developer ID, so until then Mac users get a notice from عم عبده and a menu item that opens the download page. Once the app is signed, set `QA3DA_MAC_SIGNED=1` for the build, or remove that check in `src/main/updater.ts`.
+Installed copies check the latest release on GitHub when they start and every 4 hours. Windows and Linux download it in the background and install it the next time the app quits; the menu bar icon also offers to restart into it right away. A Mac can only replace itself when the app is signed with an Apple Developer ID, so until then Mac users get a notice from عم عبده and a menu item that opens the download page. Once the app is signed, set `WANAS_MAC_SIGNED=1` for the build, or remove that check in `src/main/updater.ts`.
 
 Never change `appId` in `package.json` after the first release, or installed copies stop recognizing the updates.
 

@@ -1058,7 +1058,7 @@ if (new URLSearchParams(location.search).get('e2e') === '1') {
     return { x: a.x, y: a.y, left, top: a.y - s.h * S, w: s.w * S, h: s.h * S, cx: left + (s.w * S) / 2, cy: a.y - (s.h * S) / 2 };
   };
   const who = (a: Actor) => ({ id: a.id, name: a.name, glass: a.glass, arm: a.arm, asleep: a.asleep, bubble: a.bubble?.text ?? null, hidden: hiddenPeers.includes(a), box: box(a) });
-  (window as any).__qa3daDebug = () => ({
+  (window as any).__wanasDebug = () => ({
     sayedBusy,
     queue: queue.length,
     sayed: who(sayed),

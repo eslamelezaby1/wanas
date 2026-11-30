@@ -10,17 +10,17 @@ import { DRINKS, PRESET_MESSAGES, type Drink, type OverlayEvent, type Peer } fro
 
 // A second copy can run with its own profile for testing the team features on one machine:
 // AMM_PROFILE=2 npm start
-// The app was renamed from "Amm Sayed" to "Qa3da": keep reading the same data folder so nobody loses their settings.
+// Keep the original app data folder so existing installations retain their settings.
 app.setPath('userData', join(app.getPath('appData'), 'Amm Sayed'));
 const profile = (process.env.AMM_PROFILE || '').replace(/\W/g, '');
 if (profile) app.setPath('userData', app.getPath('userData') + '-' + profile);
 else if (!app.requestSingleInstanceLock()) app.quit();
 
 // Test-only switches. Neither is ever set in a real install.
-//   QA3DA_E2E=1    exposes app state to the end-to-end tests
-//   QA3DA_SMOKE=1  starts, checks the windows and tray came up, writes a report and quits
-const E2E = process.env.QA3DA_E2E === '1';
-const SMOKE = process.env.QA3DA_SMOKE === '1';
+//   WANAS_E2E=1    exposes app state to the end-to-end tests
+//   WANAS_SMOKE=1  starts, checks the windows and tray came up, writes a report and quits
+const E2E = process.env.WANAS_E2E === '1';
+const SMOKE = process.env.WANAS_SMOKE === '1';
 
 let store: Store;
 let lan: Lan;
@@ -166,7 +166,7 @@ function buildTray() {
       { type: 'separator' },
       { label: 'خروج', role: 'quit' },
   ];
-  (tray as any)._qa3daItems = items.map((i) => i.label).filter(Boolean);
+  (tray as any)._wanasItems = items.map((i) => i.label).filter(Boolean);
   tray.setContextMenu(Menu.buildFromTemplate(items));
 }
 
@@ -296,14 +296,14 @@ app.whenReady().then(async () => {
   screen.on('display-added', fitOverlay);
   screen.on('display-removed', fitOverlay);
   if (E2E) {
-    (globalThis as any).__qa3da = {
+    (globalThis as any).__wanas = {
       push,
       applySettings,
       data: () => store.data,
       windows: () => ({ overlay, settingsWin }),
       lanRunning: () => lan.running,
       demoId: () => demo.peer.id,
-      trayItems: () => (tray as any)?._qa3daItems ?? [],
+      trayItems: () => (tray as any)?._wanasItems ?? [],
     };
   }
   if (SMOKE) {
@@ -325,7 +325,7 @@ app.whenReady().then(async () => {
         startupMs: Date.now() - started,
       };
       const { writeFileSync } = await import('node:fs');
-      if (process.env.QA3DA_SMOKE_REPORT) writeFileSync(process.env.QA3DA_SMOKE_REPORT, JSON.stringify(report, null, 2));
+      if (process.env.WANAS_SMOKE_REPORT) writeFileSync(process.env.WANAS_SMOKE_REPORT, JSON.stringify(report, null, 2));
       console.log('[smoke]', JSON.stringify(report));
       app.exit(report.ok ? 0 : 1);
     });

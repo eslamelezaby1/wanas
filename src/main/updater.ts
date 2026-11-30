@@ -15,7 +15,7 @@ const EVERY_MS = 4 * 60 * 60 * 1000;
  */
 export class Updater {
   state: UpdateState = { kind: 'none' };
-  private canSelfInstall = process.platform !== 'darwin' || process.env.QA3DA_MAC_SIGNED === '1';
+  private canSelfInstall = process.platform !== 'darwin' || process.env.WANAS_MAC_SIGNED === '1';
 
   constructor(private onChange: (s: UpdateState) => void) {}
 

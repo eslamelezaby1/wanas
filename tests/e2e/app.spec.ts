@@ -10,10 +10,10 @@ let overlay: Page;
 async function launch() {
   app = await electron.launch({
     args: ['.', ...(process.platform === 'linux' ? ['--no-sandbox'] : [])],
-    env: { ...process.env, QA3DA_E2E: '1', AMM_PROFILE: profile },
+    env: { ...process.env, WANAS_E2E: '1', AMM_PROFILE: profile },
   });
   overlay = await waitForWindow('overlay.html');
-  await overlay.waitForFunction(() => typeof (window as any).__qa3daDebug === 'function');
+  await overlay.waitForFunction(() => typeof (window as any).__wanasDebug === 'function');
 }
 async function waitForWindow(part: string): Promise<Page> {
   for (let i = 0; i < 100; i++) {
@@ -23,8 +23,8 @@ async function waitForWindow(part: string): Promise<Page> {
   }
   throw new Error('window not found: ' + part);
 }
-const scene = () => overlay.evaluate(() => (window as any).__qa3daDebug());
-const main = <T>(fn: (q: any) => T) => app.evaluate((_e, f) => new Function('q', 'return (' + f + ')(q)')((globalThis as any).__qa3da), fn.toString()) as Promise<T>;
+const scene = () => overlay.evaluate(() => (window as any).__wanasDebug());
+const main = <T>(fn: (q: any) => T) => app.evaluate((_e, f) => new Function('q', 'return (' + f + ')(q)')((globalThis as any).__wanas), fn.toString()) as Promise<T>;
 async function until(check: () => Promise<boolean>, ms = 30_000, what = 'condition') {
   const end = Date.now() + ms;
   while (Date.now() < end) {
