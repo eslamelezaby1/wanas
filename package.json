@@ -87,8 +87,6 @@
         ]
       },
       "icon": "build/icon.png",
-      "identity": "-",
-      "hardenedRuntime": false,
       "artifactName": "wanas-mac-${arch}.${ext}"
     },
     "dmg": {

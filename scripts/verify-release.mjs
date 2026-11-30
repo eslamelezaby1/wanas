@@ -21,6 +21,9 @@ const assets = new Map(release.assets.map((a) => [a.name, a]));
 
 const installers = ['wanas-mac-arm64.dmg', 'wanas-mac-x64.dmg', 'wanas-mac-arm64.zip', 'wanas-mac-x64.zip', 'wanas-windows-setup.exe', 'wanas-linux.AppImage'];
 for (const f of installers) if (!assets.has(f)) problems.push('missing installer ' + f);
+for (const f of ['wanas-linux.AppImage.asc', 'wanas-linux-signing-key.asc']) {
+  if (!assets.has(f)) problems.push('missing Linux signing asset ' + f);
+}
 
 for (const yml of ['latest-mac.yml', 'latest.yml', 'latest-linux.yml']) {
   const a = assets.get(yml);

@@ -106,11 +106,31 @@ jobs:
       - run: npm ci
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-      - name: Build the installers
-        if: runner.os != 'Windows'
+      - name: Build the Linux AppImage
+        if: runner.os == 'Linux'
         run: npm run ${{ matrix.script }}
+      - name: Build and verify notarized macOS packages
+        if: runner.os == 'macOS'
+        shell: bash
         env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          : "${CSC_LINK:?Configure MAC_CSC_LINK in GitHub Actions}"
+          : "${APPLE_ID:?Configure APPLE_ID in GitHub Actions}"
+          : "${APPLE_APP_SPECIFIC_PASSWORD:?Configure APPLE_APP_SPECIFIC_PASSWORD in GitHub Actions}"
+          : "${APPLE_TEAM_ID:?Configure APPLE_TEAM_ID in GitHub Actions}"
+          npm run dist:mac -- --config.forceCodeSigning=true --config.mac.hardenedRuntime=true --config.mac.notarize=true --config.dmg.sign=true
+          for app in release/mac/Wanas.app release/mac-arm64/Wanas.app; do
+            codesign --verify --deep --strict "$app"
+            xcrun stapler validate "$app"
+          done
+          for dmg in release/wanas-mac-{arm64,x64}.dmg; do
+            codesign --verify --strict "$dmg"
+          done
       - name: Build and verify signed Windows installers
         if: runner.os == 'Windows'
         shell: pwsh
@@ -135,6 +155,26 @@ jobs:
       - name: Start the packaged app and check it comes up
         run: ${{ matrix.smoke }}
         timeout-minutes: 3
+      - name: Sign and verify the Linux AppImage
+        if: runner.os == 'Linux'
+        shell: bash
+        env:
+          LINUX_GPG_PRIVATE_KEY: ${{ secrets.LINUX_GPG_PRIVATE_KEY }}
+          LINUX_GPG_PASSPHRASE: ${{ secrets.LINUX_GPG_PASSPHRASE }}
+          LINUX_GPG_FINGERPRINT: ${{ vars.LINUX_GPG_FINGERPRINT }}
+        run: |
+          : "${LINUX_GPG_PRIVATE_KEY:?Configure LINUX_GPG_PRIVATE_KEY in GitHub Actions}"
+          : "${LINUX_GPG_FINGERPRINT:?Configure LINUX_GPG_FINGERPRINT in GitHub Actions}"
+          export GNUPGHOME
+          GNUPGHOME="$(mktemp -d)"
+          trap 'rm -rf -- "$GNUPGHOME"' EXIT
+          printf '%s\n' "$LINUX_GPG_PRIVATE_KEY" | gpg --batch --import
+          gpg --batch --armor --export "$LINUX_GPG_FINGERPRINT" > release/wanas-linux-signing-key.asc
+          test -s release/wanas-linux-signing-key.asc
+          printf '%s\n' "$LINUX_GPG_PASSPHRASE" | gpg --batch --pinentry-mode loopback --passphrase-fd 0 \
+            --local-user "$LINUX_GPG_FINGERPRINT" --armor --detach-sign \
+            --output release/wanas-linux.AppImage.asc release/wanas-linux.AppImage
+          gpg --batch --verify release/wanas-linux.AppImage.asc release/wanas-linux.AppImage
       - name: Upload to the draft release
         shell: bash
         env:
@@ -142,7 +182,7 @@ jobs:
           VERSION: ${{ needs.version.outputs.version }}
         run: |
           shopt -s nullglob
-          files=(release/*.dmg release/*.zip release/*.exe release/*.AppImage release/*.blockmap release/latest*.yml)
+          files=(release/*.dmg release/*.zip release/*.exe release/*.AppImage release/*.asc release/*.blockmap release/latest*.yml)
           echo "Uploading: ${files[*]}"
           gh release upload "v$VERSION" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
 

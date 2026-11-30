@@ -26,7 +26,7 @@ A tiny Egyptian tea seller, عم عبده, who lives on your desktop with his te
 These links always give you the newest version. Every release and its notes are on the **[Releases](https://github.com/eslamelezaby1/wanas/releases)** page.
 
 **Opening it the first time:**
-- **Mac:** the app isn't signed with a paid Apple account yet, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and click **Open Anyway**. When it asks to find devices on your local network, click **Allow**, or your teammates won't appear.
+- **Mac:** if macOS blocks the older unsigned build, use a signed, notarized release when it is available. When Wanas asks to find devices on your local network, click **Allow** so teammates can appear.
 - **Windows:** the v0.1.0 installer is unsigned. Windows Smart App Control can block it when it cannot verify the publisher. If this happens, wait for a signed release.
 - **Linux:** make the file runnable (`chmod +x wanas-linux.AppImage`), then open it.
 

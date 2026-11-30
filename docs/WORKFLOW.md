@@ -87,9 +87,27 @@ Merging into `deploy` without a higher version only publishes the website. That'
    - the website publishes through GitHub Actions,
    - and `dev`, `test` and `deploy` are protected: changes arrive only through pull requests, and only when every check has passed (all seven: Checks, End-to-end and Build on Mac, Windows and Linux; plus "Version is new" for `deploy`). This applies to you as the owner too.
 
-GitHub provides the token for release uploads and Pages. The Windows release build also needs a trusted Authenticode signing identity. For a signing certificate supplied as a PFX, add its base64 contents as the GitHub Actions secret `WIN_CSC_LINK` and its password as `WIN_CSC_KEY_PASSWORD`. If the signing key is held by a cloud signing service or hardware token, configure the corresponding electron-builder signing backend and keep the signature checks in the Release workflow.
+### Release signing
 
-The Release workflow checks the signatures on both the Windows installer and the packaged executable before uploading. Pull request and test builds can still run without release signing credentials.
+Add the signing secrets in the repository under **Settings → Secrets and variables → Actions**. GitHub provides the token used for release uploads and Pages.
+
+| Platform | Required setup |
+|---|---|
+| Windows | A trusted Authenticode signing identity. For a certificate supplied as a PFX, set `WIN_CSC_LINK` to its base64 contents and `WIN_CSC_KEY_PASSWORD` to its password. For a cloud or hardware-held key, configure the corresponding electron-builder backend in the Windows release step. |
+| macOS | An Apple Developer ID Application certificate with its private key. Set `MAC_CSC_LINK` to the base64 contents of its P12 export and `MAC_CSC_KEY_PASSWORD` to its password. For Apple notarization, set `APPLE_ID`, `APPLE_APP_SPECIFIC_PASSWORD`, and `APPLE_TEAM_ID`. |
+| Linux | A dedicated OpenPGP signing key. Set `LINUX_GPG_PRIVATE_KEY` to its ASCII-armored private key export and `LINUX_GPG_PASSPHRASE` if protected. Set the Actions **variable** `LINUX_GPG_FINGERPRINT` to the full key fingerprint. |
+
+Before uploading, Release checks the Authenticode signatures on the Windows installer and app, the signatures on both macOS DMGs and app bundles, and the notarization tickets stapled to the macOS apps. It publishes a detached signature and the public signing key alongside the Linux AppImage. Pull request and test builds can run without these credentials.
+
+To verify the Linux download, compare the fingerprint of `wanas-linux-signing-key.asc` against the fingerprint you obtained from the maintainer, then import the key and run:
+
+```bash
+gpg --show-keys --fingerprint wanas-linux-signing-key.asc
+gpg --import wanas-linux-signing-key.asc
+gpg --verify wanas-linux.AppImage.asc wanas-linux.AppImage
+```
+
+The detached signature verifies the AppImage's origin and integrity. Linux execution still depends on the machine's permissions and AppImage support.
 
 ## How updates reach installed copies
 
@@ -97,4 +115,4 @@ Installed copies check the latest release on GitHub when they start and every 4 
 
 Never change `appId` in `package.json` after the first release, or installed copies stop recognizing the updates.
 
-To release by hand instead of through `deploy`: set a GitHub token (`export GH_TOKEN=...`), run `npm run release:mac`, `release:win` and `release:linux` on each system, then publish the draft release on GitHub.
+To retry a release, rerun the **Release** workflow from GitHub Actions using the `deploy` branch.
