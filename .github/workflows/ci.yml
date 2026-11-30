@@ -1,0 +1,132 @@
+# Checks every pull request, and builds test copies of the app for testers.
+#
+#   every pull request and push to dev/test:
+#     Checks      types, unit tests, pixel-art fingerprints, website files, network test,
+#                 security audit of the app's dependencies, build
+#     End-to-end  launches the real app on Mac, Windows and Linux and uses it like a person:
+#                 drink menu, being served, teammates, typed messages, settings, restart,
+#                 plus the website in a real browser window
+#     Build       makes the installers on all three, then starts the packaged app to prove it runs
+#   pull requests into deploy:
+#     Version     the version must be higher than the last release
+#   pushes to test:
+#     the installers are kept for 14 days so testers can download them
+name: CI
+
+on:
+  pull_request:
+    branches: [dev, test, deploy]
+  push:
+    branches: [dev, test]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit, pixel-art and website tests
+        run: npm test
+      - name: Teammates find each other on a network
+        run: npm run test:lan
+        timeout-minutes: 2
+      - name: Security audit of what ships inside the app
+        run: npm audit --omit=dev --audit-level=high
+      - name: Build
+        run: npm run build
+
+  version:
+    name: Version is new
+    if: github.event_name == 'pull_request' && github.base_ref == 'deploy'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/check-version.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  e2e:
+    name: End-to-end (${{ matrix.name }})
+    needs: checks
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Mac, os: macos-latest, run: 'npm run test:e2e' }
+          - { name: Windows, os: windows-latest, run: 'npm run test:e2e' }
+          - { name: Linux, os: ubuntu-latest, run: 'xvfb-run -a -s "-screen 0 1440x900x24" npm run test:e2e' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: Use the real app like a person would
+        run: ${{ matrix.run }}
+      - name: Keep the report when something fails
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report-${{ matrix.name }}
+          path: |
+            e2e-report
+            e2e-results
+          retention-days: 14
+
+  build:
+    name: Build (${{ matrix.name }})
+    needs: [checks, e2e]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Mac, os: macos-latest, script: 'dist:mac', smoke: 'node scripts/smoke-packaged.mjs', files: 'release/*.dmg' }
+          - { name: Windows, os: windows-latest, script: 'dist:win', smoke: 'node scripts/smoke-packaged.mjs', files: 'release/*.exe' }
+          - { name: Linux, os: ubuntu-latest, script: 'dist:linux', smoke: 'xvfb-run -a node scripts/smoke-packaged.mjs', files: 'release/*.AppImage' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: Build the installer
+        run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Start the packaged app and check it comes up
+        run: ${{ matrix.smoke }}
+        timeout-minutes: 3
+      - name: Keep it for testers
+        if: github.event_name == 'push' && github.ref_name == 'test'
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa3da-test-${{ matrix.name }}-${{ github.sha }}
+          path: ${{ matrix.files }}
+          retention-days: 14
+          if-no-files-found: error

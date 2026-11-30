@@ -1,0 +1,181 @@
+# Ships a new version when code lands on the deploy branch. Nothing reaches people unless
+# every step before it passed.
+#
+#   1. Version    is this version new? If not, only the website is published.
+#   2. Tests      unit, pixel-art, website, network and end-to-end tests, once more.
+#   3. Draft      an unpublished GitHub release for this version.
+#   4. Build      Mac, Windows and Linux in parallel. Each starts its packaged app to prove it
+#                 runs, and only then uploads its installers and update file to the draft.
+#   5. Publish    makes the release public. Installed copies update themselves.
+#   6. Website    the website/ folder goes live on GitHub Pages.
+#   7. Verify     checks the live release and website: every installer and update file is there,
+#                 the update files match the installers, the download links lead to this version,
+#                 and the website shows the page.
+name: Release
+
+on:
+  push:
+    branches: [deploy]
+  workflow_dispatch:
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  version:
+    name: Version check
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+      ship: ${{ steps.v.outputs.ship }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          if gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json isDraft -q '.isDraft' 2>/dev/null | grep -q false; then
+            echo "ship=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Version $VERSION is already released. Raise \"version\" in package.json to ship a new one. The website is still published."
+          else
+            echo "ship=true" >> "$GITHUB_OUTPUT"
+            echo "Shipping version $VERSION"
+          fi
+
+  tests:
+    name: Tests
+    needs: version
+    if: needs.version.outputs.ship == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:lan
+      - run: xvfb-run -a -s "-screen 0 1440x900x24" npm run test:e2e
+
+  draft:
+    name: Draft release
+    needs: [version, tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+            || gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" --title "ونس $VERSION" \
+                 --notes "ونس $VERSION. Installed copies update themselves. Mac users get a notice from عم عبده with a link here."
+
+  build:
+    name: Build, check and upload (${{ matrix.name }})
+    needs: [version, draft]
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { name: Mac, os: macos-latest, script: 'dist:mac', smoke: 'node scripts/smoke-packaged.mjs' }
+          - { name: Windows, os: windows-latest, script: 'dist:win', smoke: 'node scripts/smoke-packaged.mjs' }
+          - { name: Linux, os: ubuntu-latest, script: 'dist:linux', smoke: 'xvfb-run -a node scripts/smoke-packaged.mjs' }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - name: Build the installers
+        run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - name: Start the packaged app and check it comes up
+        run: ${{ matrix.smoke }}
+        timeout-minutes: 3
+      - name: Upload to the draft release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          shopt -s nullglob
+          files=(release/*.dmg release/*.zip release/*.exe release/*.AppImage release/*.blockmap release/latest*.yml)
+          echo "Uploading: ${files[*]}"
+          gh release upload "v$VERSION" "${files[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+
+  publish:
+    name: Publish the release
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: gh release edit "v$VERSION" --repo "$GITHUB_REPOSITORY" --draft=false --latest
+
+  website:
+    name: Publish the website
+    needs: [version, publish]
+    # not when a build failed, so the site never points at a release that isn't there
+    if: always() && needs.version.result == 'success' && (needs.publish.result == 'success' || needs.version.outputs.ship == 'false')
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: website
+      - id: deploy
+        uses: actions/deploy-pages@v4
+
+  verify:
+    name: Verify what people get
+    needs: website
+    if: always() && needs.website.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Release files, update files, download links and the live website
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # GitHub Pages can take a minute to switch over
+          for i in 1 2 3 4 5 6; do
+            node scripts/verify-release.mjs "${{ needs.website.outputs.url }}" && exit 0
+            echo "Not right yet, checking again in 30 seconds"; sleep 30
+          done
+          exit 1

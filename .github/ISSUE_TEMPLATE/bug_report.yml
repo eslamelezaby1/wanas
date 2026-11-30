@@ -1,0 +1,46 @@
+name: Something isn't working
+description: Tell us what went wrong so we can fix it
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for taking the time. A few details help a lot.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: I clicked عم عبده and picked tea, but he walked to the cart and stopped there.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we make it happen again?
+      placeholder: |
+        1. Turn on the virtual coworker
+        2. Send them a coffee
+        3. ...
+  - type: dropdown
+    id: system
+    attributes:
+      label: Your computer
+      options: [Mac (Apple Silicon), Mac (Intel), Windows, Linux]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Shown in the installer's name, or in About on a Mac.
+      placeholder: 0.1.0
+  - type: dropdown
+    id: team
+    attributes:
+      label: Does it involve teammates?
+      options: ['No', 'Yes, on the same Wi-Fi', 'Yes, and they have a different version']
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshot or screen recording
+      description: Drag files here. A short recording is the fastest way for us to see it.

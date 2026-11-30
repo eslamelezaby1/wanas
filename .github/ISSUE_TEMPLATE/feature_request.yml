@@ -1,0 +1,28 @@
+name: I have an idea
+description: Suggest something new for ونس
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What's the idea?
+      placeholder: عم عبده could bring cake on birthdays.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why would it make ونس better?
+      description: Who is it for, and what moment would it improve?
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: What part of the app?
+      options: [عم عبده and the cart, My character, Teammates and messages, Sounds, Settings, Website, Something else]
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Sketches, examples from other apps, or text you'd like the characters to say.

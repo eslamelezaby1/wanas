@@ -1,0 +1,13 @@
+node_modules/
+dist/
+release/
+snapshots/
+.tmp/
+*.log
+.DS_Store
+website/downloads/*
+!website/downloads/.gitkeep
+e2e-report/
+e2e-results/
+*.tar.gz
+release-linux/

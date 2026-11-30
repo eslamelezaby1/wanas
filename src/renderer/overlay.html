@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self';" />
+<title>Wanas</title>
+<style>
+  html, body { margin: 0; height: 100%; background: transparent; overflow: hidden; user-select: none; -webkit-user-select: none; }
+  #stage { position: absolute; inset: 0; }
+  #menu {
+    display: none; position: absolute; min-width: 230px; max-width: 300px;
+    background: #FFFDF8; border: 3px solid #3C322E; border-radius: 4px;
+    box-shadow: 4px 4px 0 rgba(60, 50, 46, 0.35);
+    font: 500 14px "Geeza Pro", "Segoe UI", Tahoma, system-ui, sans-serif; color: #2C2C2A; padding: 10px;
+  }
+  #menu .head { font-weight: 700; font-size: 15px; margin: 0 2px 8px; color: #6E2A12; }
+  #menu .sub { font-size: 12px; color: #6B655E; margin: 10px 2px 6px; }
+  #menu .note { font-size: 13px; color: #5F5E5A; line-height: 1.6; }
+  #menu .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #menu .list { display: grid; gap: 4px; max-height: 200px; overflow-y: auto; }
+  #menu .foot { margin-top: 8px; border-top: 1px dashed #D3CBBE; padding-top: 6px; }
+  #menu .foot button { background: none; border: none; color: #6B655E; font-size: 12px; padding: 2px 4px; }
+  #menu button {
+    display: flex; align-items: center; gap: 6px; text-align: right; font: inherit; color: inherit;
+    background: #F4ECDD; border: 2px solid #D9CDB8; border-radius: 3px; padding: 5px 7px; cursor: pointer;
+  }
+  #menu button:hover { background: #EBDDC3; border-color: #B9A27E; }
+  #menu canvas.cup { image-rendering: pixelated; flex: none; }
+  #menu .compose { display: flex; gap: 6px; margin-bottom: 6px; }
+  #menu .compose input {
+    flex: 1; min-width: 0; font: inherit; color: inherit; background: #fff;
+    border: 2px solid #D9CDB8; border-radius: 3px; padding: 5px 7px; outline: none;
+  }
+  #menu .compose input:focus { border-color: #6E2A12; }
+  #menu .compose button { flex: none; background: #3C322E; color: #FFFDF8; border-color: #3C322E; }
+  #menu .compose button:hover { background: #5A4A44; border-color: #5A4A44; }
+  #more {
+    display: none; position: absolute; font: 700 14px system-ui; color: #FFFDF8; background: #3C322E;
+    border: none; border-radius: 3px; padding: 4px 8px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="menu"></div>
+<button id="more"></button>
+<script src="overlay.js"></script>
+</body>
+</html>
